@@ -1,0 +1,18 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      # Use host.docker.internal to connect to WAMP's MySQL on Windows
+      - DATABASE_URL=mysql://root:@host.docker.internal:3306/fraud_protection
+      - JWT_SECRET=super_secret_key_change_me_in_production
+      - PORT=3000
+    command: sh -c "npm install && npx prisma generate && npx prisma db push && npm run dev"

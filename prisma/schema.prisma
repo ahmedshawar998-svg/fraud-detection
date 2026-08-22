@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  password  String
+  role      String     @default("VIEWER") // VIEWER, ANALYST, ADMIN
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  AuditLog  AuditLog[]
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  action    String   // e.g., "LOGIN", "CREATE_RULE", "FREEZE_ACCOUNT"
+  adminId   Int?
+  admin     Admin?   @relation(fields: [adminId], references: [id])
+  entity    String?  // The entity affected, e.g., "Rule", "User"
+  entityId  String?  // ID of the affected entity
+  details   Json?    // Detailed log information
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([adminId])
+  @@index([action])
+  @@index([createdAt])
+}

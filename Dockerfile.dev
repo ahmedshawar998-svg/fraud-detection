@@ -1,0 +1,11 @@
+FROM node:20-slim
+
+# Install OpenSSL for Prisma
+RUN apt-get update -y && apt-get install -y openssl
+
+WORKDIR /app
+
+# We will mount the code via volumes in docker-compose
+# so we don't need to copy everything here for dev
+
+CMD ["npm", "run", "dev"]
